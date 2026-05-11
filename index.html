@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- ══ PWA ══ -->
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="IA Agência">
+<meta name="theme-color" content="#0a0a0f">
+<meta name="description" content="Plano completo de implementação de IA para Agências de Marketing">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
+<link rel="apple-touch-icon" href="./icon-512.png">
+<!-- ══ /PWA ══ -->
+<title>Plano de IA para Agências de Marketing</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #111118;
+    --bg3: #16161f;
+    --border: rgba(255,255,255,0.07);
+    --text: #e8e8f0;
+    --muted: #7a7a90;
+    --teal: #00d4aa;
+    --amber: #f5a623;
+    --coral: #ff6b6b;
+    --blue: #4d9fff;
+    --green: #5dde8a;
+    --purple: #a78bfa;
+    --teal-dim: rgba(0,212,170,0.1);
+    --amber-dim: rgba(245,166,35,0.1);
+    --coral-dim: rgba(255,107,107,0.1);
+    --blue-dim: rgba(77,159,255,0.1);
+    --green-dim: rgba(93,222,138,0.1);
+    --purple-dim: rgba(167,139,250,0.1);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* HEADER */
+  .hero {
+    position: relative;
+    padding: 64px 40px 48px;
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -120px; left: -80px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(0,212,170,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    top: -60px; right: -100px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(167,139,250,0.07) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--teal);
+    background: var(--teal-dim);
+    border: 1px solid rgba(0,212,170,0.2);
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+  }
+  .hero-tag::before { content: '◈'; font-size: 10px; }
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 16px;
+  }
+  h1 span { color: var(--teal); }
+  .hero-sub {
+    font-size: 15px;
+    color: var(--muted);
+    max-width: 560px;
+    line-height: 1.7;
+  }
+
+  /* STATS BAR */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-bottom: 1px solid var(--border);
+  }
+  .stat {
+    padding: 28px 32px;
+    border-right: 1px solid var(--border);
+    position: relative;
+  }
+  .stat:last-child { border-right: none; }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 32px;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .stat-label { font-size: 12px; color: var(--muted); }
+
+  /* NAV TABS */
+  .nav-tabs {
+    display: flex;
+    gap: 0;
+    padding: 0 40px;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav-tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    padding: 16px 20px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: color 0.2s, border-color 0.2s;
+    background: none;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+    font-family: 'DM Sans', sans-serif;
+    margin-bottom: -1px;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--text); border-bottom-color: var(--teal); }
+
+  /* CONTENT */
+  .content { padding: 0 40px 80px; }
+
+  .section { display: none; animation: fadeIn 0.25s ease; }
+  .section.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* PILLAR CARDS */
+  .pillar-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    padding-top: 32px;
+  }
+  .pillar-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    transition: border-color 0.2s, transform 0.2s;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+  .pillar-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .pillar-card:hover { transform: translateY(-2px); }
+  .pillar-card:hover::before { opacity: 1; }
+
+  .pillar-card.teal { --accent: var(--teal); --dim: var(--teal-dim); }
+  .pillar-card.amber { --accent: var(--amber); --dim: var(--amber-dim); }
+  .pillar-card.coral { --accent: var(--coral); --dim: var(--coral-dim); }
+  .pillar-card.blue { --accent: var(--blue); --dim: var(--blue-dim); }
+  .pillar-card.green { --accent: var(--green); --dim: var(--green-dim); }
+
+  .pillar-card:hover { border-color: var(--accent); }
+  .pillar-card::before { background: var(--accent); }
+
+  .pillar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .pillar-icon {
+    width: 42px; height: 42px;
+    border-radius: 10px;
+    background: var(--dim);
+    border: 1px solid rgba(255,255,255,0.05);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .pillar-badge {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--dim);
+    color: var(--accent);
+    border: 1px solid rgba(255,255,255,0.04);
+  }
+  .pillar-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: var(--accent);
+  }
+  .pillar-sub { font-size: 12px; color: var(--muted); margin-bottom: 16px; }
+
+  .pill-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+  .pill {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  .impact-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+  .impact-label { font-size: 11px; color: var(--muted); flex: 1; }
+  .impact-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  /* DETAIL SECTIONS */
+  .detail-header {
+    padding-top: 32px;
+    margin-bottom: 28px;
+  }
+  .detail-tag {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .detail-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+  .detail-desc { font-size: 14px; color: var(--muted); max-width: 600px; }
+
+  .blocks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .block {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .block-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .block ul { list-style: none; }
+  .block ul li {
+    font-size: 13px;
+    color: var(--muted);
+    padding: 5px 0;
+    padding-left: 14px;
+    position: relative;
+    line-height: 1.5;
+  }
+  .block ul li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    font-size: 11px;
+  }
+
+  /* QUICK WINS TABLE */
+  .qw-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 24px;
+  }
+  .qw-table thead tr {
+    border-bottom: 1px solid var(--border);
+  }
+  .qw-table th {
+    text-align: left;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    padding: 12px 16px;
+    font-weight: 500;
+  }
+  .qw-table tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+  .qw-table tbody tr:hover { background: var(--bg2); }
+  .qw-table td {
+    padding: 14px 16px;
+    font-size: 13px;
+    vertical-align: middle;
+  }
+  .qw-badge {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-weight: 500;
+  }
+
+  /* OFFER */
+  .offer-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 28px; }
+  .offer-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .offer-card.featured {
+    border-color: rgba(0,212,170,0.3);
+    background: linear-gradient(145deg, rgba(0,212,170,0.05) 0%, var(--bg2) 100%);
+  }
+  .offer-card.featured::before {
+    content: 'RECOMENDADO';
+    position: absolute;
+    top: 0; right: 0;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--bg);
+    background: var(--teal);
+    padding: 4px 12px;
+    border-bottom-left-radius: 10px;
+  }
+  .offer-phase {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .offer-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+  .offer-price {
+    font-family: 'Syne', sans-serif;
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--teal);
+    margin-bottom: 16px;
+  }
+  .offer-price span { font-size: 13px; font-weight: 400; color: var(--muted); }
+  .offer-duration {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .offer-items { list-style: none; }
+  .offer-items li {
+    font-size: 13px;
+    color: var(--muted);
+    padding: 5px 0;
+    padding-left: 18px;
+    position: relative;
+  }
+  .offer-items li::before {
+    content: '✓';
+    position: absolute;
+    left: 0;
+    color: var(--teal);
+    font-size: 11px;
+  }
+
+  /* PITCH BOX */
+  .pitch-box {
+    margin-top: 32px;
+    background: var(--bg2);
+    border: 1px solid rgba(0,212,170,0.2);
+    border-radius: 16px;
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .pitch-box::before {
+    content: '"';
+    position: absolute;
+    top: -10px; left: 20px;
+    font-size: 120px;
+    font-family: 'Syne', sans-serif;
+    color: rgba(0,212,170,0.08);
+    line-height: 1;
+    pointer-events: none;
+  }
+  .pitch-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--teal); margin-bottom: 12px; }
+  .pitch-text {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.6;
+    color: var(--text);
+  }
+  .pitch-text em { font-style: normal; color: var(--teal); }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .pillar-grid { grid-template-columns: 1fr; }
+    .blocks { grid-template-columns: 1fr; }
+    .offer-grid { grid-template-columns: 1fr; }
+    .hero { padding: 40px 20px 32px; }
+    .content { padding: 0 20px 60px; }
+    .nav-tabs { padding: 0 20px; }
+    .stat { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">Consultoria · IA para Marketing</div>
+  <h1>Plano Estratégico de <span>IA</span><br>para Agências de Marketing</h1>
+  <p class="hero-sub">Implementação prática em 5 pilares. Resultados mensuráveis em 7 dias. Do diagnóstico ao sistema completo.</p>
+</div>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat">
+    <div class="stat-num" style="color:var(--teal)">-70%</div>
+    <div class="stat-label">Tempo operacional economizado</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num" style="color:var(--amber)">5–10×</div>
+    <div class="stat-label">Mais produção de conteúdo</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num" style="color:var(--coral)">+60%</div>
+    <div class="stat-label">Taxa de conversão de leads</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num" style="color:var(--blue)">7 dias</div>
+    <div class="stat-label">Para ver os primeiros resultados</div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="nav-tabs">
+  <button class="tab active" onclick="showSection('visao-geral', this)">Visão Geral</button>
+  <button class="tab" onclick="showSection('atendimento', this)">Atendimento</button>
+  <button class="tab" onclick="showSection('conteudo', this)">Conteúdo</button>
+  <button class="tab" onclick="showSection('redes-sociais', this)">Redes Sociais</button>
+  <button class="tab" onclick="showSection('trafego', this)">Tráfego Pago</button>
+  <button class="tab" onclick="showSection('leads', this)">Leads</button>
+  <button class="tab" onclick="showSection('quick-wins', this)">⚡ Quick Wins</button>
+  <button class="tab" onclick="showSection('oferta', this)">💼 Oferta</button>
+</div>
+
+<!-- CONTEÚDO -->
+<div class="content">
+
+  <!-- VISÃO GERAL -->
+  <div id="visao-geral" class="section active">
+    <div class="pillar-grid">
+
+      <div class="pillar-card teal" onclick="showSection('atendimento', document.querySelectorAll('.tab')[1])">
+        <div class="pillar-header">
+          <div class="pillar-icon">💬</div>
+          <div class="pillar-badge">Quick Win</div>
+        </div>
+        <div class="pillar-title">Atendimento ao Cliente</div>
+        <div class="pillar-sub">Chatbot + CRM com IA</div>
+        <div class="pill-list">
+          <span class="pill">Manychat</span>
+          <span class="pill">Typebot</span>
+          <span class="pill">HubSpot</span>
+          <span class="pill">Make</span>
+        </div>
+        <div class="impact-row">
+          <span class="impact-label">Tempo de atendimento reduzido</span>
+          <span class="impact-val">-60%</span>
+        </div>
+      </div>
+
+      <div class="pillar-card amber" onclick="showSection('conteudo', document.querySelectorAll('.tab')[2])">
+        <div class="pillar-header">
+          <div class="pillar-icon">✍️</div>
+          <div class="pillar-badge">Alto impacto</div>
+        </div>
+        <div class="pillar-title">Criação de Conteúdo</div>
+        <div class="pillar-sub">GPT-4 + Midjourney + Canva IA</div>
+        <div class="pill-list">
+          <span class="pill">ChatGPT</span>
+          <span class="pill">Claude</span>
+          <span class="pill">Midjourney</span>
+          <span class="pill">Jasper</span>
+        </div>
+        <div class="impact-row">
+          <span class="impact-label">Produção de conteúdo</span>
+          <span class="impact-val">5–10×</span>
+        </div>
+      </div>
+
+      <div class="pillar-card coral" onclick="showSection('redes-sociais', document.querySelectorAll('.tab')[3])">
+        <div class="pillar-header">
+          <div class="pillar-icon">📱</div>
+          <div class="pillar-badge">Escalável</div>
+        </div>
+        <div class="pillar-title">Redes Sociais</div>
+        <div class="pillar-sub">Buffer + Metricool + Make</div>
+        <div class="pill-list">
+          <span class="pill">Buffer</span>
+          <span class="pill">Later</span>
+          <span class="pill">Metricool</span>
+          <span class="pill">Make</span>
+        </div>
+        <div class="impact-row">
+          <span class="impact-label">Capacidade de clientes por gestor</span>
+          <span class="impact-val">2–3×</span>
+        </div>
+      </div>
+
+      <div class="pillar-card blue" onclick="showSection('trafego', document.querySelectorAll('.tab')[4])">
+        <div class="pillar-header">
+          <div class="pillar-icon">🎯</div>
+          <div class="pillar-badge">ROI direto</div>
+        </div>
+        <div class="pillar-title">Tráfego Pago</div>
+        <div class="pillar-sub">Performance Max + Advantage+</div>
+        <div class="pill-list">
+          <span class="pill">Google Ads</span>
+          <span class="pill">Meta Ads</span>
+          <span class="pill">DataStudio</span>
+          <span class="pill">Make</span>
+        </div>
+        <div class="impact-row">
+          <span class="impact-label">Melhoria de ROAS</span>
+          <span class="impact-val">+40%</span>
+        </div>
+      </div>
+
+      <div class="pillar-card green" style="grid-column: 1 / -1" onclick="showSection('leads', document.querySelectorAll('.tab')[5])">
+        <div class="pillar-header">
+          <div class="pillar-icon">🔥</div>
+          <div class="pillar-badge">Resultado imediato</div>
+        </div>
+        <div class="pillar-title">Gestão de Leads</div>
+        <div class="pillar-sub">Zapier + HubSpot + ActiveCampaign — Lead scoring automático e follow-up inteligente</div>
+        <div class="pill-list">
+          <span class="pill">HubSpot</span>
+          <span class="pill">RD Station</span>
+          <span class="pill">ActiveCampaign</span>
+          <span class="pill">Zapier</span>
+        </div>
+        <div class="impact-row">
+          <span class="impact-label">Aumento de conversão por velocidade de contato</span>
+          <span class="impact-val">+60%</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ATENDIMENTO -->
+  <div id="atendimento" class="section">
+    <div class="detail-header">
+      <div class="detail-tag">Pilar 1 · Atendimento</div>
+      <div class="detail-title" style="color:var(--teal)">Atendimento ao Cliente</div>
+      <div class="detail-desc">Elimine o atendimento manual repetitivo. Resposta em segundos, 24h por dia, sem aumentar equipe.</div>
+    </div>
+    <div class="blocks">
+      <div class="block">
+        <div class="block-label" style="color:var(--coral)">Gargalos identificados</div>
+        <ul>
+          <li>Responder as mesmas perguntas 50× por semana</li>
+          <li>Onboarding de novos clientes demorado</li>
+          <li>Follow-up manual via WhatsApp e e-mail</li>
+          <li>Reuniões sem registro ou resumo</li>
+        </ul>
+      </div>
+      <div class="block">
+        <div class="block-label" style="color:var(--teal)">Automações com IA</div>
+        <ul>
+          <li>Chatbot no WhatsApp com base de conhecimento da agência</li>
+          <li>Coleta de briefing automática antes da reunião</li>
+          <li>E-mails de onboarding disparados ao fechar contrato</li>
+          <li>Resumo automático de reuniões com Fireflies.ai</li>
+        </ul>
+      </div>
+      <div class="block">
+        <div class="block-label" style="color:var(--amber)">Ferramentas</div>
+        <ul>
+          <li>Manychat — automação WhatsApp/Instagram</li>
+          <li>Typebot — chatbots sem código</li>
+          <li>Fireflies.ai — transcrição de reuniões</li>
+          <li>HubSpot — CRM com IA</li>
+          <li>Make — integração entre sistemas</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTEÚDO -->
+  <div id="conteudo" class="section">
+    <div class="detail-header">
+      <div class="detail-tag">Pilar 2 · Conteúdo</div>
+      <div class="detail-title" style="color:var(--amber)">Criação de Conteúdo</div>
+      <div class="detail-desc">Produza 5 a 10 vezes mais conteúdo com o mesmo time. O humano revisa, a IA executa.</div>
+    </div>
+    <div class="blocks">
+      <div class="block">
+        <div class="block-label" style="color:var(--coral)">Gargalos identificados</div>
+        <ul>
+          <li>Redator leva 3h por post que IA faz em 5 min</li>
+          <li>Briefing inconsistente gera retrabalho</li>
+          <li>Clientes sempre pedindo mais volume</li>
+          <li>Falta de variações para A/B testing</li>
+        </ul>
+      </div>
+      <div class="block">
+        <div class="block-label" style="color:var(--amber)">Automações com IA</div>
+        <ul>
+          <li>Pipeline: briefing → GPT-4 → revisão → publicação</li>
+          <li>Geração de variações de copy para anúncios</li>
+          <li>Imagens com Midjourney/DALL-E para posts</li>
+          <li>Repurposing: 1 artigo → 5 posts para redes</li>
+        </ul>
+      </div>
+      <div class="block">
+        <div class="block-label" style="color:var(--amber)">Ferramentas</div>
+        <ul>
+          <li>ChatGPT Plus (GPT-4) — textos e variações</li>
+          <li>Claude — análise e redação longa</li>
+          <li>Midjourney — imagens para posts</li>
+          <li>Canva IA — design automatizado</li>
+          <li>Jasper — templates de marketing</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- REDES SOCIAIS -->
+  <div id="redes-sociais" class="section">
+    <div class="detail-header">
+      <div class="detail-tag">Pilar 3 · Redes Sociais</div>
+      <div class="detail-title" style="color:var(--coral)">Gestão de Redes Sociais</div>
+      <div class="detail-desc">Um gestor capaz de atender 2 a 3 vezes mais clientes com o mesmo esforço.</div>
+    </div>
+    <div class="blocks">
+      <div class="block">
+        <div class="block-label" style="color:var(--coral)">Gargalos identificados</div>
+        <ul>
+          <li>Agendamento manual plataforma por plataforma</li>
+          <li>Análise de métricas levando horas semanais</li>
+          <li>Responder comentários um por um</li>
+          <li>Relatório de cliente feito manualmente</li>
+        </ul>
+      </div>
+      <div class="block">
+        <div class="block-label" style="color:var(--coral)">Automações com IA</div>
+        <ul>
+          <li>Calendário editorial gerado por IA por nicho</li>
+          <li>Agendamento automático nos melhores horários</li>
+          <li>Relatório semanal gerado e enviado automaticamente</li>
+          <li>Monitoramento de menções com resposta sugerida</li>
+        </ul>
+      </div>
+      <div class="block">
+        <div class="block-label" style="color:var(--amber)">Ferramentas</div>
+        <ul>
+          <li>Buffer — agendamento com IA</li>
+          <li>Later — análise de melhores horários</li>
+          <li>Metricool — relatórios automáticos</li>
+          <li>Make + GPT-4 — geração de relatórios</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRÁFEGO -->
+  <div id="trafego" class="section">
+    <div class="detail-header">
+      <div class="detail-tag">Pilar 4 · Tráfego</div>
+      <div class="detail-title" style="color:var(--blue)">Tráfego Pago</div>
+      <div class="detail-desc">Mais ROAS com menos trabalho manual. IA gera copy, analisa performance e alerta anomalias.</div>
+    </div>
+    <div class="blocks">
+      <div class="block">
+        <div class="block-label" style="color:var(--coral)">Gargalos identificados</div>
+        <ul>
+          <li>Criação de copies para anúncios lenta</li>
+          <li>Análise de performance consome horas</li>
+          <li>Testes A/B feitos de forma manual</li>
+          <li>Relatórios de cliente sem automação</li>
+        </ul>
+      </div>
+      <div class="block">
+        <div class="block-label" style="color:var(--blue)">Automações com IA</div>
+        <ul>
+          <li>10–20 variações de copy para anúncios em minutos</li>
+          <li>Scripts de análise + alertas automáticos de anomalias</li>
+          <li>Performance Max e Meta Advantage+ ativados corretamente</li>
+          <li>Relatórios de campanha enviados automaticamente</li>
+        </ul>
+      </div>
+      <div class="block">
+        <div class="block-label" style="color:var(--amber)">Ferramentas</div>
+        <ul>
+          <li>ChatGPT — geração de copies</li>
+          <li>Google Performance Max — IA nativa</li>
+          <li>Meta Advantage+ — otimização automática</li>
+          <li>Looker Studio + Make — relatórios auto</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEADS -->
+  <div id="leads" class="section">
+    <div class="detail-header">
+      <div class="detail-tag">Pilar 5 · Leads</div>
+      <div class="detail-title" style="color:var(--green)">Gestão de Leads</div>
+      <div class="detail-desc">Lead entra, sistema age. Sem espera, sem esquecer, sem perder dinheiro na mesa.</div>
+    </div>
+    <div class="blocks">
+      <div class="block">
+        <div class="block-label" style="color:var(--coral)">Gargalos identificados</div>
+        <ul>
+          <li>Lead fica horas ou dias sem contato</li>
+          <li>Qualificação feita manualmente</li>
+          <li>Follow-up inconsistente</li>
+          <li>Vendedor perde tempo com leads frios</li>
+        </ul>
+      </div>
+      <div class="block">
+        <div class="block-label" style="color:var(--green)">Automações com IA</div>
+        <ul>
+          <li>Lead no formulário → CRM → e-mail em segundos</li>
+          <li>Lead scoring automático por comportamento</li>
+          <li>Sequência de follow-up personalizada por IA</li>
+          <li>Notificação pro vendedor só quando lead está quente</li>
+        </ul>
+      </div>
+      <div class="block">
+        <div class="block-label" style="color:var(--amber)">Ferramentas</div>
+        <ul>
+          <li>HubSpot — CRM gratuito com IA</li>
+          <li>RD Station — para mercado BR</li>
+          <li>ActiveCampaign — automações avançadas</li>
+          <li>Zapier — conexão entre plataformas</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUICK WINS -->
+  <div id="quick-wins" class="section">
+    <div class="detail-header">
+      <div class="detail-tag">⚡ Resultados em 7 dias</div>
+      <div class="detail-title" style="color:var(--teal)">Quick Wins</div>
+      <div class="detail-desc">5 ações que você configura esta semana e já vê resultado antes do próximo domingo.</div>
+    </div>
+    <table class="qw-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Ação</th>
+          <th>Ferramenta</th>
+          <th>Resultado esperado</th>
+          <th>Dificuldade</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="color:var(--muted);font-size:12px">01</td>
+          <td style="font-weight:500">Chatbot no WhatsApp com FAQs da agência</td>
+          <td><span class="qw-badge" style="background:var(--teal-dim);color:var(--teal)">Typebot + ManyChat</span></td>
+          <td style="color:var(--muted);font-size:13px">Atendimento 24h sem esforço</td>
+          <td><span class="qw-badge" style="background:var(--green-dim);color:var(--green)">Fácil</span></td>
+        </tr>
+        <tr>
+          <td style="color:var(--muted);font-size:12px">02</td>
+          <td style="font-weight:500">Prompt padrão de criação de post para o time</td>
+          <td><span class="qw-badge" style="background:var(--amber-dim);color:var(--amber)">ChatGPT</span></td>
+          <td style="color:var(--muted);font-size:13px">Time produz 3× mais rápido</td>
+          <td><span class="qw-badge" style="background:var(--green-dim);color:var(--green)">Fácil</span></td>
+        </tr>
+        <tr>
+          <td style="color:var(--muted);font-size:12px">03</td>
+          <td style="font-weight:500">Template de relatório mensal automático</td>
+          <td><span class="qw-badge" style="background:var(--purple-dim);color:var(--purple)">GPT-4 + Make</span></td>
+          <td style="color:var(--muted);font-size:13px">Relatório em 10 minutos</td>
+          <td><span class="qw-badge" style="background:var(--amber-dim);color:var(--amber)">Médio</span></td>
+        </tr>
+        <tr>
+          <td style="color:var(--muted);font-size:12px">04</td>
+          <td style="font-weight:500">Sequência de e-mail automática pós-lead</td>
+          <td><span class="qw-badge" style="background:var(--blue-dim);color:var(--blue)">Zapier + HubSpot</span></td>
+          <td style="color:var(--muted);font-size:13px">Follow-up automático no mesmo dia</td>
+          <td><span class="qw-badge" style="background:var(--green-dim);color:var(--green)">Fácil</span></td>
+        </tr>
+        <tr>
+          <td style="color:var(--muted);font-size:12px">05</td>
+          <td style="font-weight:500">Calendário editorial do mês com IA</td>
+          <td><span class="qw-badge" style="background:var(--amber-dim);color:var(--amber)">ChatGPT</span></td>
+          <td style="color:var(--muted);font-size:13px">30 posts planejados em 1 hora</td>
+          <td><span class="qw-badge" style="background:var(--green-dim);color:var(--green)">Fácil</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- OFERTA -->
+  <div id="oferta" class="section">
+    <div class="detail-header">
+      <div class="detail-tag">💼 Estrutura de serviço</div>
+      <div class="detail-title" style="color:var(--teal)">Oferta de Implementação</div>
+      <div class="detail-desc">Três fases progressivas. O cliente começa pequeno, vê resultado e expande naturalmente.</div>
+    </div>
+
+    <div class="offer-grid">
+      <div class="offer-card">
+        <div class="offer-phase">Fase 1</div>
+        <div class="offer-name">Diagnóstico</div>
+        <div class="offer-price">R$500 <span>– R$1.500</span></div>
+        <div class="offer-duration">⏱ Duração: 1 semana</div>
+        <ul class="offer-items">
+          <li>Mapeamento dos processos da agência</li>
+          <li>Identificação dos principais gargalos</li>
+          <li>Plano de implementação personalizado</li>
+          <li>Lista priorizada de automações</li>
+          <li>Estimativa de ROI por área</li>
+        </ul>
+      </div>
+
+      <div class="offer-card featured">
+        <div class="offer-phase">Fase 2</div>
+        <div class="offer-name">Quick Wins</div>
+        <div class="offer-price">R$2.000 <span>– R$5.000</span></div>
+        <div class="offer-duration">⏱ Duração: 2 semanas</div>
+        <ul class="offer-items">
+          <li>Configuração dos 3 quick wins de maior impacto</li>
+          <li>Chatbot + CRM básico funcionando</li>
+          <li>Pipeline de criação de conteúdo ativo</li>
+          <li>Treinamento do time</li>
+          <li>Suporte 30 dias pós-entrega</li>
+        </ul>
+      </div>
+
+      <div class="offer-card">
+        <div class="offer-phase">Fase 3</div>
+        <div class="offer-name">Sistema Completo</div>
+        <div class="offer-price">R$5.000 <span>– R$15.000<br>ou R$1.500/mês</span></div>
+        <div class="offer-duration">⏱ Duração: 4–8 semanas</div>
+        <ul class="offer-items">
+          <li>Implementação dos 5 pilares completos</li>
+          <li>Integrações entre todas as ferramentas</li>
+          <li>Treinamento completo do time</li>
+          <li>Dashboards e relatórios automáticos</li>
+          <li>Suporte mensal e otimização contínua</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="pitch-box">
+      <div class="pitch-label">Argumento principal de venda</div>
+      <div class="pitch-text">
+        "Você está pagando <em>R$5.000/mês em equipe</em> pra fazer tarefas que a IA faz por <em>R$200/mês</em>. Eu te mostro exatamente onde isso está acontecendo e configuro tudo pra você."
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+
+  // ── Service Worker ──
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then(r => console.log('[SW] Registado:', r.scope))
+        .catch(e => console.warn('[SW] Erro:', e));
+    });
+  }
+
+function showSection(id, tabEl) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (tabEl) tabEl.classList.add('active');
+}
+</script>
+</body>
+</html>
